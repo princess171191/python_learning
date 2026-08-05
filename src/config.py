@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 APP_NAME = "JPG to PDF Converter"
 
-MAX_IMAGES = 20
+MAX_IMAGES = 100
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 MAX_TOTAL_BYTES = 80 * 1024 * 1024
 MAX_IMAGE_PIXELS = 40_000_000
