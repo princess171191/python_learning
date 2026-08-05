@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Chuyển nhiều ảnh JPG thành một file PDF ngay trên trình duyệt.">
+  <meta name="theme-color" content="#2563eb">
+  <title>JPG to PDF Converter</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" role="img">
+          <path d="M6 2.75h7.4L18.25 7.6V20A1.25 1.25 0 0 1 17 21.25H6A1.25 1.25 0 0 1 4.75 20V4A1.25 1.25 0 0 1 6 2.75Z" fill="none" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M13 3v5h5M8 12h6M8 15.5h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>JPG to PDF</h1>
+        <p>Chuyển nhiều ảnh JPG thành một file PDF</p>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-shell">
+    <div class="layout-grid">
+      <section class="workspace-column" aria-labelledby="images-heading">
+        <div class="panel upload-panel">
+          <div
+            id="drop-zone"
+            class="drop-zone"
+            role="button"
+            tabindex="0"
+            aria-label="Kéo ảnh JPG vào đây hoặc nhấn để chọn ảnh"
+          >
+            <div class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 15V4m0 0L8 8m4-4 4 4M5 14.5v3.25A2.25 2.25 0 0 0 7.25 20h9.5A2.25 2.25 0 0 0 19 17.75V14.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h2>Kéo ảnh JPG vào đây</h2>
+            <p>Hoặc chọn ảnh từ thiết bị</p>
+            <button id="choose-files-button" class="button button-primary" type="button">Chọn ảnh</button>
+            <p class="limit-text">Tối đa 20 ảnh · 10 MB/ảnh · Tổng 80 MB · 40 megapixel/ảnh</p>
+          </div>
+          <input id="file-input" class="visually-hidden" type="file" accept=".jpg,.jpeg,image/jpeg" multiple>
+        </div>
+
+        <div id="image-panel" class="panel image-panel is-hidden">
+          <div class="panel-heading row-between">
+            <div>
+              <h2 id="images-heading">Danh sách ảnh</h2>
+              <p id="image-summary" class="muted">0 ảnh</p>
+            </div>
+            <div class="heading-actions">
+              <button id="add-more-button" class="button button-secondary" type="button">Thêm ảnh</button>
+              <button id="clear-all-button" class="button button-danger-ghost" type="button">Xóa tất cả</button>
+            </div>
+          </div>
+          <p class="sort-hint">Kéo thả để sắp xếp trên máy tính, hoặc dùng nút lên/xuống trên thiết bị cảm ứng.</p>
+          <ol id="image-list" class="image-list" aria-label="Danh sách ảnh theo thứ tự trang PDF"></ol>
+        </div>
+
+        <section id="progress-card" class="panel progress-card is-hidden" aria-labelledby="progress-title">
+          <div class="panel-heading">
+            <h2 id="progress-title">Đang xử lý</h2>
+            <p id="progress-message" class="muted" aria-live="polite">Đang chuẩn bị...</p>
+          </div>
+          <ol id="progress-steps" class="progress-steps">
+            <li data-step="verify"><span>1</span><strong>Đang kiểm tra ảnh</strong></li>
+            <li data-step="upload"><span>2</span><strong>Đang upload ảnh</strong></li>
+            <li data-step="convert"><span>3</span><strong>Đang tạo PDF</strong></li>
+            <li data-step="download"><span>4</span><strong>Đang chuẩn bị tải xuống</strong></li>
+            <li data-step="done"><span>5</span><strong>Hoàn tất</strong></li>
+          </ol>
+          <button id="cancel-button" class="button button-secondary" type="button">Hủy xử lý</button>
+        </section>
+
+        <section id="success-card" class="panel success-card is-hidden" aria-labelledby="success-title">
+          <div class="success-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="m6.5 12.5 3.4 3.4 7.6-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <h2 id="success-title">PDF đã sẵn sàng</h2>
+            <p id="success-filename" class="success-filename"></p>
+            <p id="success-meta" class="muted"></p>
+            <p id="cleanup-message" class="cleanup-message" aria-live="polite"></p>
+          </div>
+          <div class="success-actions">
+            <button id="download-button" class="button button-primary button-large" type="button">Tải PDF</button>
+            <button id="new-pdf-button" class="button button-secondary button-large" type="button">Tạo PDF mới</button>
+          </div>
+        </section>
+      </section>
+
+      <aside class="settings-column" aria-labelledby="settings-heading">
+        <div class="panel settings-panel">
+          <div class="panel-heading">
+            <h2 id="settings-heading">Cài đặt PDF</h2>
+            <p class="muted">Tùy chỉnh cách ảnh xuất hiện trong PDF.</p>
+          </div>
+
+          <form id="settings-form" novalidate>
+            <div class="form-group">
+              <label for="output-filename">Tên file</label>
+              <input id="output-filename" name="output_filename" type="text" value="converted-images.pdf" maxlength="120" autocomplete="off">
+              <p class="field-help">Đuôi .pdf sẽ được tự động thêm.</p>
+            </div>
+
+            <fieldset class="form-group">
+              <legend>Kích thước trang</legend>
+              <div class="segmented-control segmented-three">
+                <label><input type="radio" name="page_size" value="auto"><span>Tự động</span></label>
+                <label><input type="radio" name="page_size" value="a4" checked><span>A4</span></label>
+                <label><input type="radio" name="page_size" value="letter"><span>Letter</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-group">
+              <legend>Hướng trang</legend>
+              <div class="segmented-control segmented-three">
+                <label><input type="radio" name="orientation" value="auto" checked><span>Tự động</span></label>
+                <label><input type="radio" name="orientation" value="portrait"><span>Dọc</span></label>
+                <label><input type="radio" name="orientation" value="landscape"><span>Ngang</span></label>
+              </div>
+            </fieldset>
+
+            <div class="form-group">
+              <label for="margin-mm">Lề trang</label>
+              <select id="margin-mm" name="margin_mm">
+                <option value="0">Không có lề</option>
+                <option value="5">5 mm</option>
+                <option value="10" selected>10 mm</option>
+                <option value="20">20 mm</option>
+              </select>
+            </div>
+
+            <fieldset class="form-group">
+              <legend>Cách đặt ảnh</legend>
+              <div class="stacked-options">
+                <label class="option-card">
+                  <input type="radio" name="fit_mode" value="contain" checked>
+                  <span><strong>Vừa trong trang</strong><small>Giữ toàn bộ ảnh, không cắt.</small></span>
+                </label>
+                <label class="option-card">
+                  <input type="radio" name="fit_mode" value="cover">
+                  <span><strong>Phủ đầy trang</strong><small>Có thể cắt một phần ảnh từ tâm.</small></span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="form-group">
+              <label for="quality">Chất lượng</label>
+              <select id="quality" name="quality">
+                <option value="65">Nhỏ · 65</option>
+                <option value="82" selected>Cân bằng · 82</option>
+                <option value="92">Cao · 92</option>
+              </select>
+              <p class="field-help">Chất lượng cao sẽ làm PDF có dung lượng lớn hơn.</p>
+            </div>
+
+            <fieldset class="form-group">
+              <legend>Màu nền</legend>
+              <div class="color-options">
+                <label><input type="radio" name="background" value="white" checked><span class="color-dot white"></span>Trắng</label>
+                <label><input type="radio" name="background" value="black"><span class="color-dot black"></span>Đen</label>
+                <label><input type="radio" name="background" value="light-gray"><span class="color-dot gray"></span>Xám nhạt</label>
+              </div>
+            </fieldset>
+
+            <button id="create-pdf-button" class="button button-primary button-large create-button" type="submit" disabled>
+              Tạo PDF
+            </button>
+            <p id="form-error" class="form-error" role="alert"></p>
+          </form>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="mobile-action" class="mobile-action is-hidden">
+    <button id="mobile-create-button" class="button button-primary button-large" type="button">Tạo PDF</button>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="global-live" class="visually-hidden" aria-live="assertive" aria-atomic="true"></div>
+</body>
+</html>

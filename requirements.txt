@@ -1,0 +1,8 @@
+fastapi>=0.116,<1.0
+uvicorn>=0.35,<1.0
+Pillow>=11.3,<13.0
+img2pdf>=0.6.1,<1.0
+python-multipart>=0.0.20,<1.0
+httpx>=0.28.1,<1.0
+pydantic>=2.11,<3.0
+vercel>=0.8.1,<1.0

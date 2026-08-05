@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jpg-to-pdf-vercel"
+version = "1.0.0"
+description = "FastAPI JPG to PDF converter for Vercel and Vercel Blob"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi>=0.116,<1.0",
+  "uvicorn>=0.35,<1.0",
+  "Pillow>=11.3,<13.0",
+  "img2pdf>=0.6.1,<1.0",
+  "python-multipart>=0.0.20,<1.0",
+  "httpx>=0.28.1,<1.0",
+  "pydantic>=2.11,<3.0",
+  "vercel>=0.8.1,<1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.4,<10.0",
+  "pypdf>=5.8,<7.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.setuptools.packages.find]
+include = ["src*"]
