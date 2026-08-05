@@ -1,7 +1,7 @@
 import { put } from "https://esm.sh/@vercel/blob@2.4.0";
 
 const LIMITS = Object.freeze({
-  maxImages: 20,
+  maxImages: 100,
   maxImageBytes: 10 * 1024 * 1024,
   maxTotalBytes: 80 * 1024 * 1024,
   maxPixels: 40_000_000,
